@@ -42,6 +42,7 @@ export default function Home() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [authLoading, setAuthLoading] = useState(false)
+  const [authError, setAuthError] = useState("") // ДОБАВЛЕНО: Состояние для ошибки авторизации
 
   // Данные
   const [assignments, setAssignments] = useState<Assignment[]>([])
@@ -94,6 +95,27 @@ export default function Home() {
       })
       setAssignments(sortedData)
     }
+  }
+
+  // ДОБАВЛЕНО: Нормальные функции для входа и регистрации с отловом ошибок
+  const handleLogin = async () => {
+    setAuthLoading(true)
+    setAuthError("")
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) setAuthError("Қате: " + error.message)
+    setAuthLoading(false)
+  }
+
+  const handleSignUp = async () => {
+    setAuthLoading(true)
+    setAuthError("")
+    const { error } = await supabase.auth.signUp({ email, password })
+    if (error) {
+      setAuthError("Қате: " + error.message)
+    } else {
+      alert("Сәтті тіркелдіңіз! (Егер пошта растауын қосқан болсаңыз, поштаңызды тексеріңіз)")
+    }
+    setAuthLoading(false)
   }
 
   const handleImportClick = () => {
@@ -168,31 +190,39 @@ export default function Home() {
     )
   }
 
-  // МЫНА ЖЕРДЕН БАСТАП ӨЗГЕРДІ (if (!session) блогы):
   if (!session) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-slate-50">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-slate-900 mb-2">PlaNUfy</h1>
-          {/* Вернули сипаттама мәтінді (image_2.png скриншотынан) */}
           <p className="text-slate-600">Жүйеге кіріңіз немесе тіркеліңіз</p>
         </div>
         <Card className="w-full max-w-md">
           <CardContent className="space-y-4 pt-6">
-            {/* Вернули Label (Пошта) */}
+            
+            {/* ДОБАВЛЕНО: Блок для вывода текста ошибки */}
+            {authError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-md">
+                {authError}
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="email">Пошта</Label>
               <Input id="email" type="email" placeholder="student@nu.edu.kz" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
-            {/* Вернули Label (Құпиясөз) */}
             <div className="space-y-2">
               <Label htmlFor="password">Құпиясөз</Label>
               <Input id="password" type="password" placeholder="Кем дегенде 6 таңба" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <div className="flex gap-2 pt-2">
-              {/* Батырмалардың орнын және стилін image_2.png-ға сәйкес келтірдік */}
-              <Button variant="outline" className="flex-1" onClick={() => supabase.auth.signUp({email, password})} disabled={authLoading}>Тіркелу</Button>
-              <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={() => supabase.auth.signInWithPassword({email, password})} disabled={authLoading}>Кіру</Button>
+              {/* ДОБАВЛЕНО: Используем новые функции handleSignUp и handleLogin */}
+              <Button variant="outline" className="flex-1" onClick={handleSignUp} disabled={authLoading}>
+                {authLoading ? "Күте тұрыңыз..." : "Тіркелу"}
+              </Button>
+              <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={handleLogin} disabled={authLoading}>
+                {authLoading ? "Күте тұрыңыз..." : "Кіру"}
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -320,11 +350,11 @@ export default function Home() {
               <strong>Қолжетімділікті белсендіру үшін Telegram-ға жазыңыз:</strong>
               <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <a 
-                  href="https://t.me/Red1X7" 
+                  href="https://t.me/yerakl" 
                   target="_blank" 
                   className="text-blue-600 font-bold text-lg hover:underline"
                 >
-                  @Red1X7
+                  @yerakl
                 </a>
               </div>
             </DialogDescription>
